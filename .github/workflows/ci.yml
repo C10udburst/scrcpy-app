@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Build package
+        run: nix build .#scrcpy-app --out-link result-package
+
+      - name: Build AppImage
+        run: nix build .#appimage --out-link result-appimage
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: scrcpy-app-appimage
+          path: result-appimage

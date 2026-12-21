@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  appimage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Build AppImage
+        run: |
+          nix build .#appimage
+          cp "$(readlink -f result)" "scrcpy-app-${GITHUB_REF_NAME}-x86_64.AppImage"
+          chmod +x "scrcpy-app-${GITHUB_REF_NAME}-x86_64.AppImage"
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: scrcpy-app-*-x86_64.AppImage
+          generate_release_notes: true
+
+      - name: Upload artifact (manual run)
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: scrcpy-app-appimage
+          path: scrcpy-app-*-x86_64.AppImage

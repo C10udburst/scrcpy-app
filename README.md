@@ -65,14 +65,36 @@ this will build the app and run it in a temporary environment. You can also inst
 ## Cache
 
 Cache and icons
-- Icons are cached per-device under `/tmp/scrcpy-app-cache/<device-serial>/`.
-- To clear the cache from the UI, click the trash icon to the right of the search bar and confirm.
+- Icons and localized app labels are cached per-device under `/tmp/scrcpy-app-cache/<device-serial>/`.
+- To clear the cache from the UI, open the `⋮` overflow menu next to the search bar and choose **Clear icon cache...**.
 - From the command line you can run:
 
 ```bash
-python3 scrcpy-app.py --clean-cache
+scrcpy-app --clean-cache
 # OR manually
 rm -rf /tmp/scrcpy-app-cache/
+```
+
+## AppImage (non-NixOS)
+
+A relocatable AppImage is built from the full nix closure:
+
+```bash
+nix build .#appimage
+./result
+```
+
+It works on most mainstream distributions (it bundles its own `/nix/store` via a
+user-namespace chroot, so **user namespaces must be enabled**). Prebuilt AppImages
+are attached to every `v*` tag release automatically by GitHub Actions.
+
+## Releases & CI
+
+- `.github/workflows/ci.yml` builds the package and the AppImage on pushes/PRs to `main`.
+- `.github/workflows/release.yml` builds the AppImage and publishes it as a GitHub release asset when you push a `v*` tag:
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
 ```
 
 ## Screenshots
@@ -89,6 +111,18 @@ Demo of where icons and jar library are stored on the device
 ```bash
 git clone https://github.com/c10udburst/scrcpy-app.git
 cd scrcpy-app
-# using flakes
 nix develop
+python3 -m scrcpy_app
 ```
+
+### Layout
+
+- `scrcpy_app/` — the desktop app (Python/Qt):
+  - `adb.py` — all adb interactions for one device
+  - `threads.py` — device monitor + icon/label extractor streams
+  - `main_window.py` — the Qt UI
+  - `cache.py`, `config.py`, `signals.py`, `utils.py` — support modules
+- `java/scrcpyapp/` — the on-device extractor (`app_process`), which prints
+  localized labels via `PackageManager.getApplicationLabel()` and renders
+  launcher icons to PNGs. Rebuild the jar after changing it (commands are
+  printed by `nix develop`).

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Scrcpy App Launcher
 Exec=scrcpy-app
-Icon=phone
+Icon=scrcpy-app
 Type=Application
 Categories=Utility;System;
 Terminal=false
