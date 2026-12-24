@@ -70,7 +70,7 @@
           mkdir -p $out/bin $out/lib $out/share/applications \
             $out/share/icons/hicolor/256x256/apps
 
-          cp -r scrcpy_app $out/lib/scrcpy-app
+          cp -r scrcpy_app $out/lib/scrcpy_app
           find $out/lib -name '__pycache__' -type d -exec rm -rf {} +
 
           cp icon-extractor.jar $out/bin/icon-extractor.jar
@@ -79,7 +79,7 @@
 
           makeWrapper ${pythonEnv}/bin/python3 $out/bin/scrcpy-app \
             --add-flags "-m scrcpy_app" \
-            --prefix PYTHONPATH : $out/lib/scrcpy-app \
+            --prefix PYTHONPATH : $out/lib \
             --set SCRCPY_APP_JAR $out/bin/icon-extractor.jar \
             --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.scrcpy pkgs.android-tools ]}
 
