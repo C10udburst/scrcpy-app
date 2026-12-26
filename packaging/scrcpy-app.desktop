@@ -3,5 +3,6 @@ Name=Scrcpy App Launcher
 Exec=scrcpy-app
 Icon=scrcpy-app
 Type=Application
+StartupWMClass=scrcpy-app
 Categories=Utility;System;
 Terminal=false

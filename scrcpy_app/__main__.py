@@ -45,6 +45,9 @@ def main():
         clean_cache_for_connected_device()
 
     app = QApplication(sys.argv)
+    app.setApplicationName("Scrcpy App Launcher")
+    # Sets WM_CLASS so it matches the .desktop file (StartupWMClass).
+    app.setDesktopFileName("scrcpy-app")
 
     if "breeze" in QIcon.themeSearchPaths():
         QIcon.setThemeName("breeze")
